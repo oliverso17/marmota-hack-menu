@@ -1,0 +1,123 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+
+local MARMOTA_ID = "rbxassetid://112105543222852" -- coloque aqui o ID da marmota
+
+local function createMenu(player)
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "MarmotaMenu"
+    gui.ResetOnSpawn = false
+    gui.Parent = player:WaitForChild("PlayerGui")
+
+    -- botão abrir/fechar
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0,120,0,40)
+    toggle.Position = UDim2.new(0,20,0,20)
+    toggle.Text = "🐿️ Marmota"
+    toggle.Parent = gui
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0,260,0,340)
+    frame.Position = UDim2.new(0,20,0.3,0)
+    frame.Visible = false
+    frame.Parent = gui
+
+    -- background
+    local bg = Instance.new("ImageLabel")
+    bg.Size = UDim2.new(1,0,1,0)
+    bg.Image = MARMOTA_ID
+    bg.BackgroundTransparency = 1
+    bg.Parent = frame
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1,0,0,40)
+    title.Text = "🐿️ MARMOTA MENU"
+    title.TextScaled = true
+    title.BackgroundTransparency = 0.3
+    title.Parent = frame
+
+    -- abrir fechar
+    toggle.MouseButton1Click:Connect(function()
+        frame.Visible = not frame.Visible
+    end)
+
+    local function button(text,y)
+
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(0.9,0,0,40)
+        b.Position = UDim2.new(0.05,0,0,y)
+        b.Text = text
+        b.TextScaled = true
+        b.Parent = frame
+
+        return b
+    end
+
+    local speed = button("Speed",60)
+    local jump = button("Jump",110)
+    local heal = button("Heal",160)
+    local marmotaSky = button("Marmota Sky",210)
+    local explode = button("Boom",260)
+
+    local function getHumanoid()
+        if player.Character then
+            return player.Character:FindFirstChildOfClass("Humanoid")
+        end
+    end
+
+    speed.MouseButton1Click:Connect(function()
+        local hum = getHumanoid()
+        if hum then
+            hum.WalkSpeed = 80
+        end
+    end)
+
+    jump.MouseButton1Click:Connect(function()
+        local hum = getHumanoid()
+        if hum then
+            hum.JumpPower = 150
+        end
+    end)
+
+    heal.MouseButton1Click:Connect(function()
+        local hum = getHumanoid()
+        if hum then
+            hum.Health = hum.MaxHealth
+        end
+    end)
+
+    explode.MouseButton1Click:Connect(function()
+        local char = player.Character
+        if char then
+            local explosion = Instance.new("Explosion")
+            explosion.Position = char.HumanoidRootPart.Position
+            explosion.Parent = workspace
+        end
+    end)
+
+    marmotaSky.MouseButton1Click:Connect(function()
+
+        local sky = Instance.new("Sky")
+
+        sky.SkyboxBk = MARMOTA_ID
+        sky.SkyboxDn = MARMOTA_ID
+        sky.SkyboxFt = MARMOTA_ID
+        sky.SkyboxLf = MARMOTA_ID
+        sky.SkyboxRt = MARMOTA_ID
+        sky.SkyboxUp = MARMOTA_ID
+
+        sky.Parent = Lighting
+
+    end)
+
+end
+
+Players.PlayerAdded:Connect(function(player)
+
+    player.CharacterAdded:Connect(function()
+        task.wait(1)
+        createMenu(player)
+    end)
+
+end)
